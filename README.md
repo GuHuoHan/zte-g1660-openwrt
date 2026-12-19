@@ -220,14 +220,56 @@ ssh root@192.168.10.1 "sh /tmp/openclash-bundle/install_openclash.sh"
 
 ---
 
-## 七、引用与致谢
+## 七、G1660 + zmesh-prplmesh（EasyMesh R2 子光猫）固件
+
+本分支（`g1660-zmesh`）在 G1660 编译中集成了 [zmesh-prplmesh](https://github.com/GuHuoHan/zmesh-prplmesh) 源码 Feed：
+
+- `prplmesh 6.2.0-r2` —— EasyMesh R2 Controller / Agent，含仓库全部 9 个 stock OpenWrt 适配补丁；
+- `prplmesh-helper 1.1.0-r1` —— 盲插自动接管、`prplmesh-ctl` 模式管理，默认开启开机/热插拔自动探测上游 1905.1 Controller；
+- `wpad-mbedtls` —— 完整版 hostapd，替代原 `wpad-basic-mbedtls`，Multi-AP/WPS 必需；
+- 内核仍为你仓库内的 G1660 补丁版（SPI-NAND PIO 关中断修复 + ACP/IDM 卸载），设备树为 `g1660-flash-v6.dts` 的高 128 MB 分区布局，**未加 ZTE 槽位标记**，可直接用第四节 U-Boot 命令刷。
+
+产物：
+
+| 文件 | 说明 |
+|---|---|
+| `firmware/g1660-flash-v6-zmesh.uImage` | 内核，加载/入口地址 `0x42000000` |
+| `firmware/g1660-root-v6-zmesh.squashfs` | rootfs，约 15 MB（比原版大：带 zmesh 依赖与完整 wpad） |
+| `zmesh-packages/*.apk` | 单独编译出的 prplmesh / helper 包，便于后续重装 |
+
+刷机时沿用第四节命令，只改文件名，并注意 **rootfs 写入长度要从 `0x6c0000` 改为 `0xe80000`**：
+
+```text
+tftp 0x44000000 g1660-flash-v6-zmesh.uImage
+nand erase 0x8000000 0x400000
+nand write 0x44000000 0x8000000 0x380000
+
+tftp 0x44000000 g1660-root-v6-zmesh.squashfs
+nand erase 0x8400000 0x1400000
+nand write 0x44000000 0x8400000 0xe80000
+```
+
+开机后：
+
+```sh
+prplmesh-ctl status              # 查看 EasyMesh 拓扑
+prplmesh-ctl auto-adopt status   # 查看自动接管状态
+prplmesh-ctl wps                 # 需要重新配对时触发 WPS
+```
+
+> 自动接管默认开启：副路由任意有线口接入上游 EasyMesh R2 主路由 LAN 口，检测到 1905.1 帧后自动并口、关 DHCP、切为有线 Agent 并通过 WPS 同步 SSID/密码；没检测到上游时保持原独立路由配置不变。
+
+---
+
+## 八、引用与致谢
 
 1. **[Zlion-Y/zte-e2631-openwrt](https://github.com/Zlion-Y/zte-e2631-openwrt)**：核心上游平台支持、PPE/PPPoE 硬件卸载、Cortex-A9 ACP 一致性 DMA、NPP IDM 硬件中断卸载与 `e2631-netune` 双核调度。
 2. **ZX279128S 驱动与逆向贡献者**：Navid Ghahremani、Sheldon Qi、Stefan Dösinger、`celeron633/ZX279127S-Reverse` 及 `zte-e2631-openwrt` 社区贡献者。
 3. **[OpenWrt](https://openwrt.org/)**、**[openwrt/mt76](https://github.com/openwrt/mt76)**、**[vernesong/OpenClash](https://github.com/vernesong/OpenClash)**、**[MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo)**、**[Zephyruso/zashboard](https://github.com/Zephyruso/zashboard)** 与 **[UPX](https://upx.github.io/)**。
+4. **[prpl Foundation prplMesh](https://gitlab.com/prpl-foundation/prplmesh/prplMesh)** 与 **[fxfall/zmesh-prplmesh](https://github.com/fxfall/zmesh-prplmesh)**（EasyMesh R2 与 stock OpenWrt 适配补丁）。
 
 ---
 
-## 八、免责声明
+## 九、免责声明
 
 本项目仅供学习与技术交流，拆机改电阻与刷机存在硬件损坏风险，请务必提前备份原厂 `bootloader` / `tag` / `wifi` 分区并自行承担操作风险。
