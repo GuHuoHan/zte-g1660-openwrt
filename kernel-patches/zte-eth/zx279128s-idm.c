@@ -705,6 +705,15 @@ void zx_idm_stop(struct zx_eth_adapter *adapter)
 }
 
 /* Compatibility stubs for existing rootfs mac80211.ko / nf_flow_table.ko */
+struct nf_flowtable;
+struct flow_offload;
+
+int zx_wifi_flow_offload(struct net_device *dev, enum tc_setup_type type,
+			 void *type_data);
+bool zx_idm_hook_wlan_ingress(const struct net_device *in);
+int zx_idm_flow_xmit(struct sk_buff *skb, struct nf_flowtable *ft,
+		     struct flow_offload *flow);
+
 int zx_wifi_flow_offload(struct net_device *dev, enum tc_setup_type type,
 			 void *type_data)
 {
