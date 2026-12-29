@@ -37,9 +37,10 @@
 │   └── g1612_vid34_resistor_mod.jpg      # G1612 改 vid=34 电阻位置实拍标注图
 ├── kernel-patches/
 │   ├── skyhigh.c                         # SkyHigh SPI-NAND update_cache_variants reset 修复（PR #16）
-│   ├── spi-zx.c                          # ZX279128S QSPI PIO 关中断保护与 TX_UNDERRUN/RX_OVERRUN 错误检测修复
+│   ├── spi-zx.c                          # ZX279128S QSPI PIO 关中断保护、错误检测及 FIFO 边界修复（v1.9.4）
 │   ├── zx279128s.c                       # Cortex-A9 ACP 窗口初始化
-│   └── zte-eth/                          # 以太网 + PPE + 中断式一致 DMA IDM 驱动
+│   ├── zte-eth/                          # 以太网 + PPE + 中断式一致 DMA IDM 驱动
+│   └── v1.9.4-backports/                 # 自上游 v1.9.4 同步的 3 份独立补丁（待下次重编内核时合入镜像）
 └── SHA256SUMS.txt                        # 所有固件与补丁的 SHA-256 校验值
 ```
 
@@ -185,7 +186,8 @@ sed -i '/sanechips/d' /etc/apk/repositories.d/distfeeds.list
 
 1. **内核驱动修复（[kernel-patches/skyhigh.c](kernel-patches/skyhigh.c) + [kernel-patches/spi-zx.c](kernel-patches/spi-zx.c)，已合入 `g1612-max-v6-led.uImage` 与 `g1660-flash-v6.uImage`）**：
    - **`skyhigh.c`（根治 512 字节 `0xFF` 丢页问题，参考上游 PR #16）**：将 `update_cache_variants` 的两条变体从 `0x34`（`reset=false`）改为 `0x32/0x02` Program Load（`reset=true`），彻底解决 SkyHigh S35ML01G301（ID `01:15`）在 UBIFS/JFFS2 混合写入与 GC 压力下偶发页首 512 字节变 `0xFF` 导致的损坏与只读；
-   - **`spi-zx.c`**：在 PIO 数据传输期间使用 `local_irq_save()` 关本地中断并增加 `wmb()` 屏障，避免 64 字节 TX FIFO 被中断抢占导致欠载丢页；补全 `TX_UNDERRUN / RX_OVERRUN / WDOG_OVERRUN` 状态检查。
+   - **`spi-zx.c`**：在 PIO 数据传输期间使用 `local_irq_save()` 关本地中断并增加 `wmb()` 屏障，避免 64 字节 TX FIFO 被中断抢占导致欠载丢页；补全 `TX_UNDERRUN / RX_OVERRUN / WDOG_OVERRUN` 状态检查，并已合入上游 `v1.9.4` 的 `spi-zx-pio-fifo-bounds.patch`（源码已更新，预编译 `.uImage` 需重编后生效）；
+   - **`kernel-patches/v1.9.4-backports/`**：已同步上游 `v1.9.4` 的 `spi-zx-pio-fifo-bounds.patch`、`041-mtd-spinand-skyhigh-01-15-reset-load-and-bbm.patch`、`005-mt7915-batch-tx-free-token-release.patch`（供下次重编内核使用；当前预编译 `.uImage` 尚未重新编译）。
 2. **大文件落盘与日常使用建议**：
    - 写入大体积文件时建议使用 `dd bs=64k conv=fsync` 落盘，并通过 `echo 3 > /proc/sys/vm/drop_caches && sha256sum` 做回读校验；
    - 将高频写入的缓存、运行日志等目录放到 `/tmp` 内存盘；

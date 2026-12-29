@@ -8,5 +8,8 @@ e310e2c53c7fdc218c2556c3ae0fb3d090711563340790c3a424d0fb39b483ab  firmware/g1660
 f4be1ce5a3754d4c547cf3f2efd2957778b60ee043a55eab91bba8f4413f90fe  firmware/g1612-root-v5-acp-idm.ubi
 19471d242de1ab1755b9e0e9e5d44227c666c50870356a66f61f832c96bfe93e  firmware/g1612-root-v5-acp-idm.squashfs
 a5b790127ed2c29e1c9d93203c08761b82b8a561984f46c053b8159d3ef74482  docs/g1612_vid34_resistor_mod.jpg
-2bb3e8faafdc76f36138ab553337d0c024707ae7a8de16292d30fd058a7104d5  kernel-patches/spi-zx.c
+4dd10b14fe58f415c556c0751728251636c768bb8ee886f0b8dce8414823c87e  kernel-patches/spi-zx.c
 9466005c4acf2da6f46274d6ae6db907338f144e128cb30538a05e41409ba4b8  kernel-patches/skyhigh.c
+89be5ed682c2d8aa01975e6ca46c2a89c1da4d2f7bda471be34a659e0b836a35  kernel-patches/v1.9.4-backports/spi-zx-pio-fifo-bounds.patch
+c603986a14f874a7ff10c53e826438b93268e6fc32eb688115491133fa65db88  kernel-patches/v1.9.4-backports/041-mtd-spinand-skyhigh-01-15-reset-load-and-bbm.patch
+9f165ed0eedda4acead3e1f90d9565a2ac112af3751c146f2406ef656e035df7  kernel-patches/v1.9.4-backports/005-mt7915-batch-tx-free-token-release.patch
